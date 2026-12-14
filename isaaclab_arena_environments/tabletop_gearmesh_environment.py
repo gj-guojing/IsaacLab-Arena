@@ -45,7 +45,7 @@ class GearMeshEnvironment(ArenaEnvironmentFactory[GearMeshEnvironmentCfg]):
         from isaaclab_arena.scene.scene import Scene
         from isaaclab_arena.tasks.assembly_task import AssemblyTask
         from isaaclab_arena_environments import mdp
-        from isaaclab_relations.utils.pose import Pose
+        from isaaclab_arena_relations.utils.pose import Pose
 
         # Get assets from registry
         background = self.asset_registry.get_asset_by_name(cfg.background)()

@@ -20,9 +20,9 @@ from isaaclab_arena.relations.placement_asset import PlaceableAsset
 from isaaclab_arena.utils.cameras import ArenaCameraCfg, make_camera_observation_cfg
 from isaaclab_arena.utils.configclass import combine_configclass_instances, make_configclass
 from isaaclab_arena.utils.physics_backend import PhysicsBackend
-from isaaclab_relations.collision_mode import CollisionMode
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose, PosePerEnv, PoseRange
+from isaaclab_arena_relations.collision_mode import CollisionMode
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv, PoseRange
 
 if TYPE_CHECKING:
     import trimesh

@@ -21,7 +21,7 @@ from isaaclab_arena_benchmarking.benchmarks.placement_success.placement_success_
     RunPlacementCounts,
 )
 from isaaclab_arena_benchmarking.benchmarks.registry import export_kpis
-from isaaclab_relations.placement_diagnostics import (
+from isaaclab_arena_relations.placement_diagnostics import (
     AggregatedPlacementDiagnostics,
     BatchValidationDiagnostics,
     PlacementDiagnostics,

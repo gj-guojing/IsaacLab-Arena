@@ -25,7 +25,7 @@ def _test_recorded_placement_replay_applies_complete_layouts(simulation_app):
         placement_samples_to_pose_columns,
     )
     from isaaclab_arena.variations.recorded_variation_samples import load_rebuild_variation_record
-    from isaaclab_relations.optimization.relation_solver import RelationSolver
+    from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
 
     record = load_rebuild_variation_record(LAYOUTS, build_time_variation_keys=set())
     samples = deserialize_placement_samples(
@@ -143,7 +143,7 @@ def _test_recorded_placement_replays_all_compound_asset_roots(simulation_app, tm
     from isaaclab_arena.environments.isaaclab_arena_environment import IsaacLabArenaEnvironment
     from isaaclab_arena.relations.runtime.placement_sampler import PlacementSample, write_placement_samples
     from isaaclab_arena.scene.scene import Scene
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.utils.pose import Pose
 
     poses = {
         "left_robot": [Pose((0.0, 0.5, 0.0)), Pose((0.2, 0.7, 0.0)), Pose((-0.2, 0.6, 0.0))],
@@ -213,7 +213,7 @@ def _test_recorded_root_replay_preserves_articulation_joint_reset(simulation_app
     from isaaclab_arena.relations.runtime.placement_sampler import PlacementSample, write_placement_samples
     from isaaclab_arena.scene.scene import Scene
     from isaaclab_arena.tests.test_background_physics_reset import _create_background_usds
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.utils.pose import Pose
 
     background_path = tmp_path / "background.usd"
     online_path = tmp_path / "online_asset.usd"

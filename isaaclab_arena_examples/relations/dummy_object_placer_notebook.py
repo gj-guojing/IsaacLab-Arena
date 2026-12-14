@@ -12,13 +12,13 @@
 
 from isaaclab_arena_examples.relations.example_object import ExampleObject
 from isaaclab_arena_examples.relations.relation_solver_visualizer import RelationSolverVisualizer
-from isaaclab_relations.object_placer import ObjectPlacer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.optimization.relation_solver import RelationSolver
-from isaaclab_relations.relation_solver_params import RelationSolverParams
-from isaaclab_relations.relations import IsAnchor, NextTo, On, Side, get_anchor_objects
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.object_placer import ObjectPlacer
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.relations import IsAnchor, NextTo, On, Side, get_anchor_objects
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 # %%

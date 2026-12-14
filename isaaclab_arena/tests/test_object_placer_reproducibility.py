@@ -11,18 +11,18 @@ import torch
 import pytest
 
 from isaaclab_arena.tests.dummy_object import DummyObject
-from isaaclab_relations.geometry.bounding_box_helpers import build_per_env_bounding_boxes
-from isaaclab_relations.object_placer import ObjectPlacer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.optimization.placement_candidate_generator import PlacementCandidateGenerator
-from isaaclab_relations.optimization.relation_solver import RelationSolver
-from isaaclab_relations.placement_result import PlacementResult
-from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
-from isaaclab_relations.relation_solver_params import RelationSolverParams
-from isaaclab_relations.relations import IsAnchor, NextTo, On, RotateAroundSolution, Side
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox, get_random_pose_within_bounding_box
-from isaaclab_relations.utils.pose import Pose, PosePerEnv
-from isaaclab_relations.utils.yaw import rotate_quat_by_yaw, wrap_angle_to_pi
+from isaaclab_arena_relations.geometry.bounding_box_helpers import build_per_env_bounding_boxes
+from isaaclab_arena_relations.object_placer import ObjectPlacer
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.optimization.placement_candidate_generator import PlacementCandidateGenerator
+from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
+from isaaclab_arena_relations.placement_result import PlacementResult
+from isaaclab_arena_relations.pooled_object_placer import PooledObjectPlacer
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.relations import IsAnchor, NextTo, On, RotateAroundSolution, Side
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox, get_random_pose_within_bounding_box
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv
+from isaaclab_arena_relations.utils.yaw import rotate_quat_by_yaw, wrap_angle_to_pi
 
 
 def _create_test_objects():

@@ -28,9 +28,9 @@ from isaaclab_arena.assets.spawn_cfg_geometry import SpawnCfgGeometry, get_geome
 from isaaclab_arena.utils.usd.helpers import extract_trimesh_from_usd, has_light, open_stage
 from isaaclab_arena.utils.usd.rigid_bodies import read_asset_rigid_body_paths
 from isaaclab_arena.variations.rigid_asset_selection_variation import RigidAssetSelectionVariation
-from isaaclab_relations.relations import RelationBase
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.relations import RelationBase
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 @dataclass(frozen=True)

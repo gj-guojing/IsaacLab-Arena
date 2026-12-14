@@ -21,7 +21,7 @@ from isaaclab_arena.utils.usd.articulation import (
     resolve_joint_pos_patterns,
     resolve_prim_world_delta,
 )
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
 
 _POSED_GEOMETRY_CACHE_SIZE = 16
 """Distinct (USD, joint positions, scale) combinations to keep posed geometry for.

@@ -63,9 +63,9 @@ from isaaclab_arena.variations.recorded_variation_replay import configure_record
 from isaaclab_arena.variations.variation_base import RunTimeVariationBase, VariationBase, get_enabled_variations_by_key
 from isaaclab_arena.variations.variation_recorder import VariationRecorder
 from isaaclab_arena.variations.variation_replay_scheduler import VariationReplayScheduler
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.placement_diagnostics import PlacementDiagnostics
-from isaaclab_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.placement_diagnostics import PlacementDiagnostics
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
 
 if TYPE_CHECKING:
     from isaaclab_experimental.envs import MDP2RLEnv, MDP2RLEnvCfg

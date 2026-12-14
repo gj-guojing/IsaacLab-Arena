@@ -134,11 +134,11 @@ are advanced tuning controls. Change them only after identifying a specific
 placement failure or performance problem.
 
 See
-`ObjectPlacerParams <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_relations/isaaclab_relations/object_placer_params.py>`_
+`ObjectPlacerParams <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_arena_relations/isaaclab_arena_relations/object_placer_params.py>`_
 and
-`RelationSolverParams <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_relations/isaaclab_relations/relation_solver_params.py>`_
+`RelationSolverParams <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_arena_relations/isaaclab_arena_relations/relation_solver_params.py>`_
 for placer and solver configuration fields. Relation-specific parameters are
-defined in `relations.py <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_relations/isaaclab_relations/relations.py>`_.
+defined in `relations.py <https://github.com/isaac-sim/IsaacLab-Arena/blob/main/packages/isaaclab_arena_relations/isaaclab_arena_relations/relations.py>`_.
 
 Next Steps
 ----------

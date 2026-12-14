@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from isaaclab_arena.recording.episode_recorder_manager import EpisodeRecorderTermCfg
     from isaaclab_arena.scene.scene import Scene
     from isaaclab_arena.tasks.task_base import TaskBase
-    from isaaclab_relations.object_placer_params import ObjectPlacerParams
+    from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
 
 
 class IsaacLabArenaEnvironment:

@@ -33,12 +33,12 @@ from isaaclab_arena.relations.runtime.placement_events import PLACEMENT_RESET_EV
 from isaaclab_arena.utils.timer import Timer
 from isaaclab_arena.variations import variations_hydra
 from isaaclab_arena.video.video_recording import VideoRecordingCfg
-from isaaclab_relations.placement_diagnostics import (
+from isaaclab_arena_relations.placement_diagnostics import (
     AggregatedPlacementDiagnostics,
     BatchValidationDiagnostics,
     PlacementDiagnostics,
 )
-from isaaclab_relations.pooled_object_placer import PlacementPoolFillError
+from isaaclab_arena_relations.pooled_object_placer import PlacementPoolFillError
 
 
 @dataclass

@@ -30,7 +30,7 @@ from isaaclab.utils.configclass import configclass
 from isaaclab_arena.terms.events import set_object_pose
 from isaaclab_arena.variations.bernoulli_sampler import BernoulliSampler, BernoulliSamplerCfg
 from isaaclab_arena.variations.variation_base import RunTimeVariationBase, VariationBaseCfg
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.utils.pose import Pose
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv

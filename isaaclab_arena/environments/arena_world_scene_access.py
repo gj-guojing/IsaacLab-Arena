@@ -18,7 +18,7 @@ from isaaclab.sim.views import FrameView
 from pxr import Usd, UsdGeom, UsdPhysics
 
 from isaaclab_arena.utils.usd.helpers import get_bounds_purpose
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
 
 
 def _get_clone_source_environment_ids(clone_plan: cloner.ClonePlan, prim_path: str) -> dict[str, tuple[int, ...]]:

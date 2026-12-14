@@ -37,7 +37,7 @@ class KitchenPickAndPlaceEnvironment(ArenaEnvironmentFactory[KitchenPickAndPlace
         from isaaclab_arena.environments.isaaclab_arena_environment import IsaacLabArenaEnvironment
         from isaaclab_arena.scene.scene import Scene
         from isaaclab_arena.tasks.pick_and_place_task import PickAndPlaceTask
-        from isaaclab_relations.relations import AtPosition, IsAnchor, On
+        from isaaclab_arena_relations.relations import AtPosition, IsAnchor, On
 
         background = self.asset_registry.get_asset_by_name("kitchen")()
         table_top_reference = ObjectReference(

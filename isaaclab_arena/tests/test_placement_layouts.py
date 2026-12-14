@@ -17,7 +17,7 @@ from isaaclab_arena.relations.runtime.placement_sampler import (
     write_placement_samples,
 )
 from isaaclab_arena.variations.recorded_variation_samples import load_rebuild_variation_record
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 def _load_placement_samples(path):

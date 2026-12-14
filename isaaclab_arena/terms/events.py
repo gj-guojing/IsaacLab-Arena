@@ -18,7 +18,7 @@ from isaaclab_arena.assets.object_type import ObjectType
 from isaaclab_arena.utils.usd.helpers import is_enabled_dynamic_rigid_body, is_rigid_body
 from isaaclab_arena.utils.usd.prim_tree import exclude_referenced_physics_roots, find_nested_physics_roots
 from isaaclab_arena.utils.velocity import Velocity
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 def _deformable_nodal_state_for_pose(

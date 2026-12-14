@@ -352,10 +352,10 @@ def _test_recording_filters_layouts(simulation_app, tmp_path):
     from isaaclab_arena.relations.runtime.placement_events import get_placement_pool
     from isaaclab_arena.scripts.record_placement_layouts import record_placements_to_jsonl
     from isaaclab_arena.utils.velocity import Velocity
-    from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
-    from isaaclab_relations.reachability_config import ReachabilityConfig
-    from isaaclab_relations.utils.pose import PoseRange
-    from isaaclab_relations.validation.types import PlacementCheck
+    from isaaclab_arena_relations.pooled_object_placer import PooledObjectPlacer
+    from isaaclab_arena_relations.reachability_config import ReachabilityConfig
+    from isaaclab_arena_relations.utils.pose import PoseRange
+    from isaaclab_arena_relations.validation.types import PlacementCheck
 
     register_no_embodiment()
     source = tmp_path / "scene.yaml"
@@ -406,8 +406,8 @@ def _test_recording_filters_layouts(simulation_app, tmp_path):
         queues[0][0].positions[cube] = (0.0, 0.0, 0.571)
         queues[1][0].positions[cube] = (0.42, 0.0, 0.571)
         from isaaclab_arena.tests.dummy_object import make_candidate_batch
-        from isaaclab_relations.geometry.bounding_box_helpers import build_per_env_bounding_boxes
-        from isaaclab_relations.validation.pre_physics import OnRelationValidator, PrePhysicsPlacementValidator
+        from isaaclab_arena_relations.geometry.bounding_box_helpers import build_per_env_bounding_boxes
+        from isaaclab_arena_relations.validation.pre_physics import OnRelationValidator, PrePhysicsPlacementValidator
 
         boxes = build_per_env_bounding_boxes(pool.objects, 2).get_bounding_boxes_for_all_envs()
         validator = OnRelationValidator(arena_env.placer_params)
@@ -544,7 +544,7 @@ def _test_recording_with_robot(simulation_app, tmp_path):
         placement_samples_from_pose_columns,
         write_placement_samples,
     )
-    from isaaclab_relations.optimization.relation_solver import RelationSolver
+    from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
 
     source = tmp_path / "robot.yaml"
     _write_scene(source)
@@ -639,7 +639,7 @@ def _test_configured_validator_reports_write_jsonl(simulation_app, tmp_path, min
         write_placement_samples,
     )
     from isaaclab_arena.variations.recorded_variation_samples import load_rebuild_variation_record
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.utils.pose import Pose
 
     configurations = default_clutter_validators()
     if minimum_resting_heights:
@@ -682,8 +682,8 @@ def test_link_shift_checks_task_objects_separately_from_roots():
         PoseShiftValidator,
     )
     from isaaclab_arena.offline_placement.settled_batch import SettledBatch
-    from isaaclab_relations.placement_result import PlacementResult
-    from isaaclab_relations.validation.types import PlacementValidationResults
+    from isaaclab_arena_relations.placement_result import PlacementResult
+    from isaaclab_arena_relations.validation.types import PlacementValidationResults
 
     root = torch.tensor([[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]])
     links = root[:, None, :].repeat(1, 2, 1)
@@ -723,8 +723,8 @@ def test_settled_batch_evaluation_uses_captured_state():
 
     from isaaclab_arena.offline_placement.post_physics_validation import VelocityValidator, evaluate_settled_batch
     from isaaclab_arena.offline_placement.settled_batch import sample_and_settle_batch
-    from isaaclab_relations.placement_result import PlacementResult
-    from isaaclab_relations.validation.types import PlacementCheck, PlacementValidationResults
+    from isaaclab_arena_relations.placement_result import PlacementResult
+    from isaaclab_arena_relations.validation.types import PlacementCheck, PlacementValidationResults
 
     root_poses = torch.tensor([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]).repeat(3, 1)
     linear_velocity = torch.zeros((3, 3))
@@ -785,7 +785,7 @@ def test_collect_layouts_until_count_trims_and_merges():
 
     from isaaclab_arena.offline_placement.recording import collect_layouts_until_count
     from isaaclab_arena.offline_placement.settled_placement import SettledPlacementResult
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.utils.pose import Pose
 
     env = Mock()
     batch_one = SettledPlacementResult(

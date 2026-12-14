@@ -18,12 +18,12 @@ import numpy as np
 from matplotlib.patches import Rectangle
 
 from isaaclab_arena_examples.relations.example_object import ExampleObject
-from isaaclab_relations.optimization.relation_solver import RelationSolver
-from isaaclab_relations.optimization.relation_solver_state import RelationSolverState
-from isaaclab_relations.relation_solver_params import RelationSolverParams
-from isaaclab_relations.relations import IsAnchor, NextTo, Side
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
+from isaaclab_arena_relations.optimization.relation_solver_state import RelationSolverState
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.relations import IsAnchor, NextTo, Side
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 def create_loss_heatmap_2d(

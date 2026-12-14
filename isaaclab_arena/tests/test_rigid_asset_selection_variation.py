@@ -33,8 +33,8 @@ def make_table():
 
     from isaaclab_arena.assets.object import Object
     from isaaclab_arena.assets.object_type import ObjectType
-    from isaaclab_relations.relations import IsAnchor
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.relations import IsAnchor
+    from isaaclab_arena_relations.utils.pose import Pose
 
     return Object(
         name="table",
@@ -73,8 +73,8 @@ def compose_pick_and_place_with_selection(
     from isaaclab_arena.environments.isaaclab_arena_environment import IsaacLabArenaEnvironment
     from isaaclab_arena.scene.scene import Scene
     from isaaclab_arena.tasks.pick_and_place_task import PickAndPlaceTask
-    from isaaclab_relations.relations import On
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.relations import On
+    from isaaclab_arena_relations.utils.pose import Pose
 
     table = make_table()
     pickup = AssetRegistry().get_asset_by_name(DEFAULT_REGISTRY_NAME)(name="pickup")
@@ -345,7 +345,7 @@ def test_asset_selection_rejects_empty_choices_and_bounding_box_override(placeho
         RigidAssetSelectionVariation,
         RigidAssetSelectionVariationCfg,
     )
-    from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
+    from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
 
     selection_without_names = RigidAssetSelectionVariation(
         _RecordingRigidObject(),

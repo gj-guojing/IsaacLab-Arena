@@ -22,10 +22,10 @@ from isaaclab_arena.relations.runtime.placement_sampler import (
     validate_root_reset_for_placement_replay,
 )
 from isaaclab_arena.utils.timer import Timer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
-from isaaclab_relations.relations import get_anchor_objects
-from isaaclab_relations.utils.pose import Pose, PosePerEnv
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.pooled_object_placer import PooledObjectPlacer
+from isaaclab_arena_relations.relations import get_anchor_objects
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv
 
 if TYPE_CHECKING:
     from isaaclab.managers import EventTermCfg
@@ -34,8 +34,8 @@ if TYPE_CHECKING:
     from isaaclab_arena.assets.object_set import RigidObjectSet
     from isaaclab_arena.relations.placement_asset import PlaceableAsset
     from isaaclab_arena.variations.variation_replay_scheduler import VariationReplayScheduler
-    from isaaclab_relations.geometry.collision_object import CollisionObject
-    from isaaclab_relations.placement_result import PlacementResult
+    from isaaclab_arena_relations.geometry.collision_object import CollisionObject
+    from isaaclab_arena_relations.placement_result import PlacementResult
 
 
 def prepare_live_relation_placement(

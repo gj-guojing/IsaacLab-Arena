@@ -9,12 +9,12 @@ import torch
 
 import pytest
 
-from isaaclab_relations.optimization.losses.relation_loss_strategies import (
+from isaaclab_arena_relations.optimization.losses.relation_loss_strategies import (
     PositionLimitsBoxLossStrategy,
     PositionLimitsCylindricalLossStrategy,
 )
-from isaaclab_relations.relations import PositionLimitsBox, PositionLimitsCylindrical
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.relations import PositionLimitsBox, PositionLimitsCylindrical
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
 
 # Dummy bounding box used for all strategy tests (child object is a 0.1m cube at origin)
 _DUMMY_BBOX = AxisAlignedBoundingBox(min_point=(0.0, 0.0, 0.0), max_point=(0.1, 0.1, 0.1))
@@ -291,10 +291,10 @@ def test_position_limits_cylindrical_unconstrained_z_ignored():
 
 
 from isaaclab_arena.tests.dummy_object import DummyObject
-from isaaclab_relations.optimization.relation_solver import RelationSolver
-from isaaclab_relations.relation_solver_params import RelationSolverParams
-from isaaclab_relations.relations import IsAnchor, On
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.optimization.relation_solver import RelationSolver
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.relations import IsAnchor, On
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 def test_solver_respects_position_limits():

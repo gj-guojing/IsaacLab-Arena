@@ -28,7 +28,7 @@ from isaaclab.managers import EventTermCfg
 from isaaclab.utils.configclass import configclass
 
 from isaaclab_arena.variations.sampler_base import SamplerBase, SamplerBaseCfg
-from isaaclab_relations.utils.random import derive_seed
+from isaaclab_arena_relations.utils.random import derive_seed
 
 
 @configclass

@@ -16,15 +16,15 @@ from isaaclab_arena.relations.runtime.placement_events import (
     write_layout_to_sim,
 )
 from isaaclab_arena.utils import physics_settle
-from isaaclab_relations.relations import get_anchor_objects
-from isaaclab_relations.validation.types import PlacementCheck
+from isaaclab_arena_relations.relations import get_anchor_objects
+from isaaclab_arena_relations.validation.types import PlacementCheck
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
-    from isaaclab_relations.placement_result import PlacementResult
-    from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
-    from isaaclab_relations.validation.types import PlacementValidationResults
+    from isaaclab_arena_relations.placement_result import PlacementResult
+    from isaaclab_arena_relations.pooled_object_placer import PooledObjectPlacer
+    from isaaclab_arena_relations.validation.types import PlacementValidationResults
 
 
 @dataclass

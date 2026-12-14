@@ -20,7 +20,7 @@ from isaaclab_arena.terms.events import reset_articulation_joints, set_object_po
 from isaaclab_arena.utils.velocity import Velocity
 from isaaclab_arena.variations.object_disappear_variation import ObjectDisappearVariation
 from isaaclab_arena.variations.object_mass_variation import ObjectMassVariation
-from isaaclab_relations.utils.pose import Pose, PosePerEnv, PoseRange
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv, PoseRange
 
 
 class ObjectBase(PlaceableAsset, ABC):

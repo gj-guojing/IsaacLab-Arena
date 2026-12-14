@@ -106,7 +106,7 @@ def _test_off_table_sphere_does_not_settle_before_falling(_simulation_app) -> bo
     from isaaclab_arena.tests.objects_settled_task import ObjectsSettledTask
     from isaaclab_arena.utils.physics_settle import step_physics
     from isaaclab_arena.utils.velocity import Velocity
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.utils.pose import Pose
 
     table = ProceduralTable(name="table")
     table.set_initial_pose(Pose(position_xyz=(0.0, 0.0, 0.45)))

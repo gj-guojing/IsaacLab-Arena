@@ -16,14 +16,14 @@ import subprocess
 import pytest
 
 from isaaclab_arena.tests.dummy_object import DummyObject
-from isaaclab_relations.object_placer import ObjectPlacer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.relation_solver_params import RelationSolverParams
-from isaaclab_relations.relations import IsAnchor, On
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
-from isaaclab_relations.validation import placement_visualizer
-from isaaclab_relations.validation.placement_visualizer import PlacementRerunVisualizer, summarize_layout_verdict
+from isaaclab_arena_relations.object_placer import ObjectPlacer
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.relation_solver_params import RelationSolverParams
+from isaaclab_arena_relations.relations import IsAnchor, On
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
+from isaaclab_arena_relations.validation import placement_visualizer
+from isaaclab_arena_relations.validation.placement_visualizer import PlacementRerunVisualizer, summarize_layout_verdict
 
 MAX_PLACEMENT_ATTEMPTS = 3
 """Candidate layouts solved per placement, i.e. the number of frames one place() should draw."""

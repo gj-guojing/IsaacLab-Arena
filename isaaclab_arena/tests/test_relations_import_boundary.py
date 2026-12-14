@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests that the isaaclab_relations package imports only its declared dependencies and runs without Arena."""
+"""Tests that the isaaclab_arena_relations package imports only its declared dependencies and runs without Arena."""
 
 import ast
 import subprocess
@@ -12,11 +12,11 @@ from pathlib import Path
 
 from isaaclab_arena.tests.utils.constants import TestConstants
 
-PACKAGE_DIR = Path(TestConstants.repo_root) / "packages" / "isaaclab_relations" / "isaaclab_relations"
-"""Folder of the isaaclab_relations package."""
+PACKAGE_DIR = Path(TestConstants.repo_root) / "packages" / "isaaclab_arena_relations" / "isaaclab_arena_relations"
+"""Folder of the isaaclab_arena_relations package."""
 
 ALLOWED_NON_STANDARD_MODULES = (
-    "isaaclab_relations",
+    "isaaclab_arena_relations",
     "isaaclab.utils.math",
     "numpy",
     "rerun",
@@ -25,7 +25,7 @@ ALLOWED_NON_STANDARD_MODULES = (
     "warp",
 )
 """Modules outside the standard library that the package may import, with their submodules. They are the
-dependencies in packages/isaaclab_relations/pyproject.toml."""
+dependencies in packages/isaaclab_arena_relations/pyproject.toml."""
 
 _PLACEMENT_WITHOUT_ARENA_SCRIPT = """
 import sys
@@ -33,12 +33,12 @@ import sys
 # Any import of Arena now raises ImportError.
 sys.modules["isaaclab_arena"] = None
 
-from isaaclab_relations.object_placer import ObjectPlacer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.placeable_object import PlaceableObject
-from isaaclab_relations.relations import IsAnchor, On
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.object_placer import ObjectPlacer
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.placeable_object import PlaceableObject
+from isaaclab_arena_relations.relations import IsAnchor, On
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 class Box(PlaceableObject):
@@ -95,7 +95,7 @@ def test_package_imports_only_its_dependencies():
         for module in sorted(_get_imported_modules(path)):
             if not _is_allowed_import(module):
                 disallowed_imports.append(f"{path.relative_to(PACKAGE_DIR)} imports {module}")
-    assert not disallowed_imports, "isaaclab_relations imports modules it does not depend on:\n" + "\n".join(
+    assert not disallowed_imports, "isaaclab_arena_relations imports modules it does not depend on:\n" + "\n".join(
         disallowed_imports
     )
 

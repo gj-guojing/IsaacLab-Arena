@@ -37,7 +37,7 @@ Lint and format tooling (`pre-commit` and the hooks it runs — black, flake8, i
 - `isaaclab_arena_embodiments/` — robot-specific support packages (`isaaclab_arena_g1`), such as controllers and teleop; embodiment definitions stay in `isaaclab_arena/embodiments/`
 - `isaaclab_arena_policies/` — policy integration packages (`isaaclab_arena_gr00t`, `isaaclab_arena_openpi`, …)
 - `isaaclab_arena_embodiments/` and `isaaclab_arena_policies/` are plain folders, so import names are unchanged
-- `packages/isaaclab_relations/` — the relation solver as a standalone package (`isaaclab_relations`) that needs Isaac Lab but not Arena; Arena's install includes it
+- `packages/isaaclab_arena_relations/` — the relation solver as a standalone package (`isaaclab_arena_relations`) that needs Isaac Lab but not the rest of Arena; Arena's install includes it
 - `docker/` — container build and run scripts
 - `submodules/` — vendored dependencies (IsaacLab, Isaac-GR00T, …)
 - `osmo/` — OSMO policy-runner workflow

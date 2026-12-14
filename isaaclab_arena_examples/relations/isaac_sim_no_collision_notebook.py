@@ -50,9 +50,9 @@ def run_isaac_sim_no_collision_demo(
     from isaaclab_arena.environments.arena_env_builder import ArenaEnvBuilder, ArenaEnvBuilderCfg
     from isaaclab_arena.environments.isaaclab_arena_environment import IsaacLabArenaEnvironment
     from isaaclab_arena.scene.scene import Scene
-    from isaaclab_relations.object_placer import ObjectPlacer
-    from isaaclab_relations.relations import IsAnchor, On
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.object_placer import ObjectPlacer
+    from isaaclab_arena_relations.relations import IsAnchor, On
+    from isaaclab_arena_relations.utils.pose import Pose
 
     asset_registry = AssetRegistry()
     ground_plane = asset_registry.get_asset_by_name("ground_plane")()

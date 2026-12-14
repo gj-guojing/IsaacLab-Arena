@@ -33,9 +33,9 @@ from isaaclab_arena.utils.usd.helpers import (
     extract_trimesh_from_prim,
 )
 from isaaclab_arena.utils.usd.pose import get_prim_pose_in_default_prim_frame
-from isaaclab_relations.relations import IsAnchor, RelationBase
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose
+from isaaclab_arena_relations.relations import IsAnchor, RelationBase
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose
 
 
 @configclass

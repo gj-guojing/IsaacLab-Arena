@@ -25,8 +25,8 @@ from isaaclab_arena.terms.events import set_deformable_object_pose, set_deformab
 from isaaclab_arena.utils.physics_backend import PhysicsBackend
 from isaaclab_arena.utils.usd.helpers import compute_local_bounding_box_from_usd
 from isaaclab_arena.utils.velocity import Velocity
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose, PosePerEnv, PoseRange
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv, PoseRange
 
 if TYPE_CHECKING:
     from isaaclab.sim import SimulationCfg

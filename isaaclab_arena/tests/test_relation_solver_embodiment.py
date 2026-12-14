@@ -9,11 +9,11 @@ import torch
 
 from isaaclab_arena.tests.dummy_embodiment import DummyEmbodiment
 from isaaclab_arena.tests.dummy_object import DummyObject
-from isaaclab_relations.object_placer import ObjectPlacer
-from isaaclab_relations.object_placer_params import ObjectPlacerParams
-from isaaclab_relations.relations import IsAnchor, On
-from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_relations.utils.pose import Pose, PosePerEnv
+from isaaclab_arena_relations.object_placer import ObjectPlacer
+from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_arena_relations.relations import IsAnchor, On
+from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_arena_relations.utils.pose import Pose, PosePerEnv
 
 
 def _make_floor_and_robot():

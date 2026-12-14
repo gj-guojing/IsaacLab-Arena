@@ -97,8 +97,8 @@ def _test_disappeared_object_survives_relation_placement(simulation_app):
     from isaaclab_arena.scene.scene import Scene
     from isaaclab_arena.variations.bernoulli_sampler import BernoulliSamplerCfg
     from isaaclab_arena.variations.object_disappear_variation import ObjectDisappearVariationCfg
-    from isaaclab_relations.relations import IsAnchor, On
-    from isaaclab_relations.utils.pose import Pose
+    from isaaclab_arena_relations.relations import IsAnchor, On
+    from isaaclab_arena_relations.utils.pose import Pose
 
     asset_registry = AssetRegistry()
     table = asset_registry.get_asset_by_name("table")()
