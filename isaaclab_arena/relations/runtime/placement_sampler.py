@@ -16,16 +16,16 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from isaaclab_arena.relations.runtime.placement_poses import get_scene_root_poses_from_layout
-from isaaclab_arena.utils.pose import Pose
 from isaaclab_arena.variations.sampler_base import SamplerBase
+from isaaclab_relations.utils.pose import Pose
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from isaaclab_arena.relations.placement_asset import PlaceableAsset
-    from isaaclab_arena.relations.placement_result import PlacementResult
-    from isaaclab_arena.relations.pooled_object_placer import PooledObjectPlacer
     from isaaclab_arena.variations.variation_replay_scheduler import VariationReplayScheduler
+    from isaaclab_relations.placement_result import PlacementResult
+    from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
 
 
 # -----------------------------------------------------------------------------

@@ -9,9 +9,6 @@ import copy
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from isaaclab_arena.relations.object_placer_params import ObjectPlacerParams
-from isaaclab_arena.relations.pooled_object_placer import PooledObjectPlacer
-from isaaclab_arena.relations.relations import get_anchor_objects
 from isaaclab_arena.relations.runtime.placement_events import PlacementSamplerHandle, solve_and_place_objects
 from isaaclab_arena.relations.runtime.placement_poses import get_scene_root_poses_from_layout
 from isaaclab_arena.relations.runtime.placement_sampler import (
@@ -24,17 +21,21 @@ from isaaclab_arena.relations.runtime.placement_sampler import (
     validate_root_reset_for_live_placement,
     validate_root_reset_for_placement_replay,
 )
-from isaaclab_arena.utils.pose import Pose, PosePerEnv
+from isaaclab_arena.utils.timer import Timer
+from isaaclab_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
+from isaaclab_relations.relations import get_anchor_objects
+from isaaclab_relations.utils.pose import Pose, PosePerEnv
 
 if TYPE_CHECKING:
     from isaaclab.managers import EventTermCfg
 
     from isaaclab_arena.assets.asset import Asset
     from isaaclab_arena.assets.object_set import RigidObjectSet
-    from isaaclab_arena.relations.geometry.collision_object import CollisionObject
     from isaaclab_arena.relations.placement_asset import PlaceableAsset
-    from isaaclab_arena.relations.placement_result import PlacementResult
     from isaaclab_arena.variations.variation_replay_scheduler import VariationReplayScheduler
+    from isaaclab_relations.geometry.collision_object import CollisionObject
+    from isaaclab_relations.placement_result import PlacementResult
 
 
 def prepare_live_relation_placement(
@@ -73,6 +74,7 @@ def prepare_live_relation_placement(
         placer_params = copy.copy(placer_params)
 
     placer_params.apply_positions_to_objects = False
+    placer_params.section_timer = Timer
     # Note(xinjieyao, 2026-07-23): The build-time IK-reachability check reads the embodiment only while its validator is built (during the
     # pool construction below). Copy the config so the live embodiment can be dropped afterwards without
     # mutating the caller.

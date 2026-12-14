@@ -264,7 +264,7 @@ requires-dist = [
 ]
 
 [tool.setuptools.packages.find]
-where = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies"]
+where = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies", "packages/isaaclab_relations"]
 include = [
     "isaaclab_arena*",
     "isaaclab_arena_benchmarking*",
@@ -278,6 +278,7 @@ include = [
     "isaaclab_arena_gr00t*",
     "isaaclab_arena_openpi*",
     "isaaclab_arena_vlm_agent*",
+    "isaaclab_relations*",
 ]
 namespaces = false
 
@@ -351,9 +352,9 @@ known_third_party = [
 ]
 # Imports from this repository
 known_first_party = "isaaclab_arena"
-# Package roots searched for first-party modules; some packages live under isaaclab_arena_embodiments/
-# and isaaclab_arena_policies/.
-src_paths = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies"]
+# Package roots searched for first-party modules; some packages live under isaaclab_arena_embodiments/,
+# isaaclab_arena_policies/ and packages/isaaclab_relations/.
+src_paths = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies", "packages/isaaclab_relations"]
 
 [tool.pyright]
 

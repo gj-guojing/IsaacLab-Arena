@@ -18,8 +18,8 @@ if TYPE_CHECKING:
     from isaaclab_arena.assets.teleop_device_base import TeleopDeviceBase
     from isaaclab_arena.environments.arena_environment_factory import ArenaEnvironmentCfg, ArenaEnvironmentFactory
     from isaaclab_arena.policy.policy_base import PolicyBase, PolicyCfg
-    from isaaclab_arena.relations.relations import RelationBase
     from isaaclab_arena.tasks.task_base import TaskBase
+    from isaaclab_relations.relations import RelationBase
 
 
 # Have to define all classes here in order to avoid circular import.
@@ -375,7 +375,7 @@ def ensure_assets_registered():
         import isaaclab_arena.assets.simready_object_library  # noqa: F401
         import isaaclab_arena.embodiments  # noqa: F401
         import isaaclab_arena.policy  # noqa: F401
-        import isaaclab_arena.relations.relations  # noqa: F401
+        import isaaclab_arena.relations.relation_registration  # noqa: F401
         import isaaclab_arena.tasks.task_library  # noqa: F401
 
         _load_arena_plugins()

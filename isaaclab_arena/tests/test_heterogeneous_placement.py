@@ -13,63 +13,23 @@ import torch
 
 import pytest
 
-from isaaclab_arena.relations.geometry.bounding_box_helpers import (
-    build_per_env_bounding_boxes,
-    get_bounding_box_per_env,
-)
-from isaaclab_arena.relations.object_placer import ObjectPlacer
-from isaaclab_arena.relations.object_placer_params import ObjectPlacerParams
-from isaaclab_arena.relations.optimization.relation_solver import RelationSolver
-from isaaclab_arena.relations.placement_result import PlacementResult
-from isaaclab_arena.relations.pooled_object_placer import PooledObjectPlacer
-from isaaclab_arena.relations.relation_solver_params import RelationSolverParams
-from isaaclab_arena.relations.relations import IsAnchor, On
-from isaaclab_arena.relations.validation.types import PlacementValidationResults
 from isaaclab_arena.tests.dummy_object import DummyObject
-from isaaclab_arena.utils.bounding_box import AxisAlignedBoundingBox
-from isaaclab_arena.utils.pose import Pose
+from isaaclab_relations.geometry.bounding_box_helpers import build_per_env_bounding_boxes
+from isaaclab_relations.object_placer import ObjectPlacer
+from isaaclab_relations.object_placer_params import ObjectPlacerParams
+from isaaclab_relations.optimization.relation_solver import RelationSolver
+from isaaclab_relations.placement_result import PlacementResult
+from isaaclab_relations.pooled_object_placer import PooledObjectPlacer
+from isaaclab_relations.relation_solver_params import RelationSolverParams
+from isaaclab_relations.relations import IsAnchor, On
+from isaaclab_relations.utils.bounding_box import AxisAlignedBoundingBox
+from isaaclab_relations.utils.pose import Pose
+from isaaclab_relations.validation.types import PlacementValidationResults
 
 
 def _checklist(passed: bool) -> PlacementValidationResults:
     """Single-item checklist standing in for a solved layout's validation verdict."""
     return PlacementValidationResults(validation_results={"valid": passed}, required_checks={"valid"})
-
-
-# ---------------------------------------------------------------------------
-# Fixture: let HeterogeneousDummyObject trigger the heterogeneous path
-# ---------------------------------------------------------------------------
-
-
-@pytest.fixture(autouse=True)
-def _patch_bounding_box_helpers_for_test_doubles(monkeypatch):
-    """Let HeterogeneousDummyObject flow through the heterogeneous placement path.
-
-    Production dispatch uses isinstance(RigidObjectSet), but these tests use
-    lightweight DummyObject subclasses with get_bounding_box_per_env(...).
-    Patch modules that bind the heterogeneous check by name at import time.
-    """
-    from isaaclab_arena.relations.geometry import bounding_box_helpers
-
-    original_has_het = bounding_box_helpers.has_heterogeneous_objects
-    original_bbox_per_env = bounding_box_helpers.get_bounding_box_per_env
-
-    def has_het_with_doubles(objects):
-        return original_has_het(objects) or any(hasattr(obj, "get_bounding_box_per_env") for obj in objects)
-
-    def bbox_per_env_with_doubles(obj, num_envs):
-        if hasattr(obj, "get_bounding_box_per_env"):
-            return obj.get_bounding_box_per_env(num_envs)
-        return original_bbox_per_env(obj, num_envs)
-
-    has_het_sites = [
-        "isaaclab_arena.relations.geometry.bounding_box_helpers.has_heterogeneous_objects",
-        "isaaclab_arena.relations.pooled_object_placer.has_heterogeneous_objects",
-    ]
-    for site in has_het_sites:
-        monkeypatch.setattr(site, has_het_with_doubles)
-    monkeypatch.setattr(
-        "isaaclab_arena.relations.geometry.bounding_box_helpers.get_bounding_box_per_env", bbox_per_env_with_doubles
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -83,6 +43,8 @@ class HeterogeneousDummyObject(DummyObject):
     Used to exercise the heterogeneous placement path without requiring
     RigidObjectSet's USD machinery.
     """
+
+    has_variants = True
 
     def __init__(self, name: str, bboxes: list[AxisAlignedBoundingBox], **kwargs):
         super().__init__(name=name, bounding_box=bboxes[0], **kwargs)
@@ -120,7 +82,7 @@ def test_dummy_object_bbox_per_env_expands_single():
         bounding_box=AxisAlignedBoundingBox(min_point=(0.0, 0.0, 0.0), max_point=(0.2, 0.2, 0.2)),
     )
 
-    per_env = get_bounding_box_per_env(obj, 4)
+    per_env = obj.get_bounding_box_per_env(4)
     assert per_env.min_point.shape == (4, 3)
     assert per_env.max_point.shape == (4, 3)
     assert torch.allclose(per_env.min_point[0], per_env.min_point[3])
@@ -934,11 +896,10 @@ def test_pooled_placer_per_env_pools_advance_in_complete_rounds():
 
 
 def test_real_rigid_object_set_through_pooled_placer():
-    """Real RigidObjectSet should flow through PooledObjectPlacer without monkey-patching.
+    """Real RigidObjectSet should flow through PooledObjectPlacer.
 
-    This is an integration test that verifies the actual isinstance(RigidObjectSet)
-    dispatch in bounding_box_helpers.py triggers correctly, unlike the other tests
-    in this file that monkey-patch has_heterogeneous_objects.
+    This is an integration test that verifies a real RigidObjectSet, unlike the
+    test doubles in this file, takes the heterogeneous placement path.
     """
     from unittest.mock import patch
 
@@ -946,7 +907,7 @@ def test_real_rigid_object_set_through_pooled_placer():
     from isaaclab_arena.assets.object_set import RigidObjectSet
     from isaaclab_arena.assets.object_type import ObjectType
     from isaaclab_arena.assets.spawn_cfg_geometry import SpawnCfgGeometry
-    from isaaclab_arena.relations.geometry.bounding_box_helpers import has_heterogeneous_objects
+    from isaaclab_relations.geometry.bounding_box_helpers import has_heterogeneous_objects
 
     desk = _make_desk()
 
