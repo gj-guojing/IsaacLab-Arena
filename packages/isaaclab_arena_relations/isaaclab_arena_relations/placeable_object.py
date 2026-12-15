@@ -115,6 +115,9 @@ class PlaceableObject(ABC):
     def assign_variants(self, num_envs: int, variant_seed: int | None = None) -> None:
         """Assign one geometry to each environment; an object without variants has none to assign.
 
+        The placer calls this before every solve, and a placement pool passes a new seed for each refill. A later
+        call with the same num_envs must keep the first assignment, because the pool keeps layouts solved for it.
+
         Args:
             num_envs: Number of environments.
             variant_seed: Seed for a random assignment, or None for an unseeded one.

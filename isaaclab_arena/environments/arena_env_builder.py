@@ -370,7 +370,8 @@ class ArenaEnvBuilder:
 
         # Placement needs its source selected before scene config captures construction poses.
         placement_sampler = self._prepare_relation_placement(variation_replay_scheduler)
-        # A RigidObjectSet's selected member identity is absent from pose-only samples, so skip unreplayable records.
+        # Pose-only samples omit the variant an asset with variants chose, such as an object set's member, so skip
+        # unreplayable records.
         if placement_sampler is not None and supports_recorded_placement(self.arena_env.get_placement_assets()):
             variation_recorder.attach_placement_sampler(
                 placement_sampler,
