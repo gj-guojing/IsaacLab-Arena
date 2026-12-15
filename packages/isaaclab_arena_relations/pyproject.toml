@@ -5,13 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "isaaclab_arena_relations"
 version = "0.1.0"
-description = "Isaac Lab - Arena relation solver, which places objects in Isaac Lab scenes so that they satisfy spatial relations."
+description = "Isaac Lab - Arena relation solver, which places objects so that they satisfy spatial relations."
 requires-python = ">=3.12,<3.13"
 license = { text = "Apache-2.0" }
-# Isaac Lab is needed only for isaaclab.utils.math. In MESH collision mode, trimesh needs scipy for convex hulls
-# and rtree for proximity queries.
+# In MESH collision mode, trimesh needs scipy for convex hulls and rtree for proximity queries.
 dependencies = [
-    "isaaclab",
     "numpy",
     "rtree",
     "scipy",

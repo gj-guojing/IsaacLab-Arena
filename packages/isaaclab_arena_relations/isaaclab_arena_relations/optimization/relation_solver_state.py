@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from isaaclab_arena_relations.relations import get_anchor_objects
 from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox, BoundingBox
+from isaaclab_arena_relations.utils.quaternion import matrix_from_quat
 
 if TYPE_CHECKING:
     from isaaclab_arena_relations.geometry.collision_object import CollisionObject
@@ -158,8 +159,6 @@ class RelationSolverState:
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Return cached center offsets (B, 3), half-lengths (B, 3), and axes (B, 3, 3)."""
         if obj not in self._collision_geometry:
-            from isaaclab.utils.math import matrix_from_quat
-
             box = (
                 self._collision_bboxes[obj] if obj in self._collision_bboxes else self._fixed_obstacle_world_bboxes[obj]
             )

@@ -1798,7 +1798,6 @@ name = "isaaclab-arena-relations"
 version = "0.1.0"
 source = { editable = "packages/isaaclab_arena_relations" }
 dependencies = [
-    { name = "isaaclab" },
     { name = "numpy" },
     { name = "rtree" },
     { name = "scipy" },
@@ -1809,7 +1808,6 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "isaaclab" },
     { name = "numpy" },
     { name = "rerun-sdk", marker = "extra == 'visualization'", specifier = ">=0.29.0" },
     { name = "rtree" },

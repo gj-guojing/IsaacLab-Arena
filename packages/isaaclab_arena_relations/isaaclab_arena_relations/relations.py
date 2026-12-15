@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, TypeVar
 
 from isaaclab_arena_relations.axis import Axis
 from isaaclab_arena_relations.utils.bounding_box import AxisAlignedBoundingBox, quaternion_to_90_deg_z_quarters
+from isaaclab_arena_relations.utils.quaternion import quat_from_euler_xyz
 
 if TYPE_CHECKING:
     from isaaclab_arena_relations.placeable_object import PlaceableObject
@@ -480,8 +481,6 @@ class RotateAroundSolution(RelationBase):
             Quaternion rotation converted from roll/pitch/yaw.
         """
         import torch
-
-        from isaaclab.utils.math import quat_from_euler_xyz
 
         roll = torch.tensor(self.roll_rad)
         pitch = torch.tensor(self.pitch_rad)

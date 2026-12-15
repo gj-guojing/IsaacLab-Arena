@@ -18,6 +18,7 @@ from isaaclab_arena_relations.utils.bounding_box import (
     quaternion_to_90_deg_z_quarters,
 )
 from isaaclab_arena_relations.utils.pose import Pose
+from isaaclab_arena_relations.utils.quaternion import matrix_from_quat
 from isaaclab_arena_relations.utils.yaw import rotate_quat_by_yaw, yaw_from_quat_xyzw
 
 if TYPE_CHECKING:
@@ -183,8 +184,6 @@ def _rotations_are_axis_aligned(rotations: list[tuple[float, float, float, float
 
     Authored rotations pass through float32, so matrix entries within a few float32 epsilons of 0 or 1 count.
     """
-    from isaaclab.utils.math import matrix_from_quat
-
     tolerance = 4 * torch.finfo(torch.float32).eps
     magnitudes = matrix_from_quat(torch.tensor(rotations, dtype=torch.float64)).abs()
     return bool(((magnitudes < tolerance) | ((magnitudes - 1.0).abs() < tolerance)).all())

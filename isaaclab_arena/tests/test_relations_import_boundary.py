@@ -3,7 +3,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests that the isaaclab_arena_relations package imports only its declared dependencies and runs without Arena."""
+"""Tests that the isaaclab_arena_relations package imports only its declared dependencies and runs without Arena or
+Isaac Lab."""
 
 import ast
 import subprocess
@@ -17,7 +18,6 @@ PACKAGE_DIR = Path(TestConstants.repo_root) / "packages" / "isaaclab_arena_relat
 
 ALLOWED_NON_STANDARD_MODULES = (
     "isaaclab_arena_relations",
-    "isaaclab.utils.math",
     "numpy",
     "rerun",
     "torch",
@@ -27,11 +27,12 @@ ALLOWED_NON_STANDARD_MODULES = (
 """Modules outside the standard library that the package may import, with their submodules. They are the
 dependencies in packages/isaaclab_arena_relations/pyproject.toml."""
 
-_PLACEMENT_WITHOUT_ARENA_SCRIPT = """
+_PLACEMENT_WITHOUT_ARENA_OR_ISAAC_LAB_SCRIPT = """
 import sys
 
-# Any import of Arena now raises ImportError.
+# Any import of Arena or Isaac Lab now raises ImportError.
 sys.modules["isaaclab_arena"] = None
+sys.modules["isaaclab"] = None
 
 from isaaclab_arena_relations.object_placer import ObjectPlacer
 from isaaclab_arena_relations.object_placer_params import ObjectPlacerParams
@@ -100,9 +101,9 @@ def test_package_imports_only_its_dependencies():
     )
 
 
-def test_package_places_objects_without_arena():
+def test_package_places_objects_without_arena_or_isaac_lab():
     result = subprocess.run(
-        [TestConstants.python_path, "-c", _PLACEMENT_WITHOUT_ARENA_SCRIPT],
+        [TestConstants.python_path, "-c", _PLACEMENT_WITHOUT_ARENA_OR_ISAAC_LAB_SCRIPT],
         capture_output=True,
         text=True,
         timeout=600,
