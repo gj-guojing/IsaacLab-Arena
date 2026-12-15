@@ -51,6 +51,8 @@ dependencies = [
     "nvidia-curobo[cu13]",
     # SimReady Central assets download from Hugging Face datasets.
     "huggingface-hub>=0.36",
+    # The relation solver, a separate package in packages/isaaclab_arena_relations.
+    "isaaclab-arena-relations",
 ]
 
 [project.optional-dependencies]
@@ -229,6 +231,7 @@ isaacteleop = { index = "pypi" }
 nvidia-curobo = { git = "https://github.com/NVlabs/curobo.git", rev = "78fd485fa82d9b9a063fb4985e371814587e666a" }
 torch = { index = "pytorch-cu130" }
 torchvision = { index = "pytorch-cu130" }
+isaaclab-arena-relations = { path = "packages/isaaclab_arena_relations", editable = true }
 gr00t = { path = "submodules/Isaac-GR00T", editable = true, group = "gr00t-client" }
 # The upstream development project and its Isaac Lab packages come editable
 # from the submodule checkout whenever the source group is active.
@@ -264,7 +267,7 @@ requires-dist = [
 ]
 
 [tool.setuptools.packages.find]
-where = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies", "packages/isaaclab_arena_relations"]
+where = [".", "isaaclab_arena_embodiments", "isaaclab_arena_policies"]
 include = [
     "isaaclab_arena*",
     "isaaclab_arena_benchmarking*",
@@ -277,7 +280,6 @@ include = [
     "isaaclab_arena_g1*",
     "isaaclab_arena_gr00t*",
     "isaaclab_arena_openpi*",
-    "isaaclab_arena_relations*",
     "isaaclab_arena_vlm_agent*",
 ]
 namespaces = false
