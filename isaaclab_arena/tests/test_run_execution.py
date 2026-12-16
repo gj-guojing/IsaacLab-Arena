@@ -29,7 +29,8 @@ from isaaclab_arena.evaluation.arena_run import ArenaRunCfg, ArenaRunResult, Rol
 from isaaclab_arena.evaluation.legacy_graph_environment_cli import LegacyGraphEnvironmentCfg
 from isaaclab_arena.evaluation.run_status import RunStatus
 from isaaclab_arena.policy.policy_base import PolicyCfg
-from isaaclab_arena.relations.runtime.placement_events import PLACEMENT_RESET_EVENT_NAME
+from isaaclab_arena.relations.runtime.placement_events import PLACEMENT_RESET_EVENT_NAME, PlacementSamplerHandle
+from isaaclab_arena.relations.runtime.placement_sampler import PlacementSampler
 from isaaclab_arena.utils.timer import Timer
 from isaaclab_arena.variations import variations_hydra
 from isaaclab_arena.video.video_recording import VideoRecordingCfg
@@ -79,7 +80,8 @@ class _EventManager:
         if term_name != PLACEMENT_RESET_EVENT_NAME or self.placement_diagnostics is None:
             raise ValueError(f"Event term '{term_name}' not found.")
         pool = SimpleNamespace(last_fill_diagnostics=self.placement_diagnostics)
-        return SimpleNamespace(params={"placement_sampler": SimpleNamespace(pool=pool)})
+        sampler = PlacementSampler(assets=[], placement_pool=pool, write_assets=[])
+        return SimpleNamespace(params={"placement_sampler": PlacementSamplerHandle(sampler)})
 
 
 def _environment(placement_diagnostics=None):
