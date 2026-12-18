@@ -71,10 +71,21 @@ class LcdPanelTransferEnvironment(ArenaEnvironmentFactory[LcdPanelTransferEnviro
         task = LcdPickPlaceTask(product=product, specs=specs, episode_length_s=cfg.episode_length_s)
 
         def _configure_snappy_60hz(env_cfg):
+            from isaaclab_physx.physics import PhysxCfg
+
             # 120 Hz physics, 60 Hz control, 1 render per control step (no 2x redundant renders)
             env_cfg.sim.dt = 1.0 / 120.0
             env_cfg.decimation = 2
             env_cfg.sim.render_interval = 2
+            # Activate scene-level PhysX CCD & tighter contact/friction tolerances so the 3.8 mm thin
+            # LCD panel (which already authors physxRigidBody:enableCCD=True) never tunnels/wedges into Tray.
+            if isinstance(env_cfg.sim.physics, PhysxCfg):
+                env_cfg.sim.physics.enable_ccd = True
+                env_cfg.sim.physics.enable_stabilization = True
+                env_cfg.sim.physics.min_position_iteration_count = 8
+                env_cfg.sim.physics.bounce_threshold_velocity = 0.2
+                env_cfg.sim.physics.friction_offset_threshold = 0.01
+                env_cfg.sim.physics.friction_correlation_distance = 0.005
             return env_cfg
 
         return IsaacLabArenaEnvironment(

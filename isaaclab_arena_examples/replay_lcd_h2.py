@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -222,6 +223,8 @@ def main() -> int:
     env_cfg, env_kwargs = builder.build_env_cfg()
     env_cfg.terminations.success = None
     env_cfg.terminations.time_out = None
+    # Disable Arena's episode metric recorders during offline replay (SuccessRateMetric expects 'success' term)
+    env_cfg.recorders = None
     env, _ = builder.make_registered_and_return_cfg(env_cfg=env_cfg, env_kwargs=env_kwargs)
     uenv = env.unwrapped
 
@@ -314,10 +317,14 @@ def main() -> int:
                     tray_yaw_deg=tray_yaw_deg,
                     pocket_floor_z_local=pocket_floor_z,
                 )
-                uenv.update_task_progress()
-                complete = bool(uenv.progress_tracker.is_complete()[0].item())
                 if bool(m["extracted"][0].item()):
                     extracted_seen = True
+                if args_cli.mode == "action":
+                    uenv.update_task_progress()
+                    complete = bool(uenv.progress_tracker.is_complete()[0].item())
+                else:
+                    # In state-replay mode env.step() is not called, so evaluate sequential stages directly
+                    complete = bool(extracted_seen and bool(m["placed_and_clear"][0].item()))
                 spd = float(m["speed_mps"][0].item())
                 max_lcd_speed = max(max_lcd_speed, spd)
                 final_complete = complete
@@ -441,4 +448,6 @@ if __name__ == "__main__":
         rc = 1
     finally:
         simulation_app.close()
-    sys.exit(rc)
+    if rc != 0:
+        os._exit(rc)
+    sys.exit(0)
