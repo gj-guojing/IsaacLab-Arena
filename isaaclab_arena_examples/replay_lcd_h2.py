@@ -192,11 +192,28 @@ def main() -> int:
         compute_product_on_fixture_pose,
         load_lcd_specs,
     )
+    from isaaclab.managers import SceneEntityCfg
+    from isaaclab_arena.embodiments.h2.h2_fixed_base import (
+        H2_UPPER_BODY_JOINT_NAMES,
+        get_eef_pos_pelvis_frame,
+        get_eef_quat_pelvis_frame,
+        get_link_pose_w,
+    )
     from isaaclab_arena_environments.lcd_panel.lcd_pick_place_task import compute_lcd_subtask_metrics
     from isaaclab_arena_environments.lcd_panel_transfer_environment import (
         LcdPanelTransferEnvironment,
         LcdPanelTransferEnvironmentCfg,
     )
+
+    def _quat_xyzw_to_rot6d(quat_xyzw: torch.Tensor) -> torch.Tensor:
+        qx, qy, qz, qw = quat_xyzw[:, 0], quat_xyzw[:, 1], quat_xyzw[:, 2], quat_xyzw[:, 3]
+        r00 = 1.0 - 2.0 * (qy * qy + qz * qz)
+        r10 = 2.0 * (qx * qy + qw * qz)
+        r20 = 2.0 * (qx * qz - qw * qy)
+        r01 = 2.0 * (qx * qy - qw * qz)
+        r11 = 1.0 - 2.0 * (qx * qx + qz * qz)
+        r21 = 2.0 * (qy * qz + qw * qx)
+        return torch.stack([r00, r10, r20, r01, r11, r21], dim=-1)
 
     dataset_path = Path(args_cli.dataset_file).expanduser().resolve()
     if not dataset_path.is_file():
@@ -232,6 +249,8 @@ def main() -> int:
         env_cfg.sim.render_interval = 1
     env, _ = builder.make_registered_and_return_cfg(env_cfg=env_cfg, env_kwargs=env_kwargs)
     uenv = env.unwrapped
+    robot_cfg = SceneEntityCfg("robot")
+    upper_joint_ids, _ = uenv.scene["robot"].find_joints(H2_UPPER_BODY_JOINT_NAMES, preserve_order=True)
 
     # Recorded demo control rate is 60 Hz (dt=1/120, decimation=2)
     control_hz = 60 if args_cli.mode == "state" else int(round(1.0 / float(uenv.step_dt)))
@@ -282,6 +301,25 @@ def main() -> int:
             hud_frames = []
             rgb_ego_list, rgb_lw_list, rgb_rw_list = [], [], []
             kept_indices = []
+            fresh_obs: dict[str, list[np.ndarray]] = {
+                "robot_joint_pos": [],
+                "robot_joint_vel": [],
+                "upper_body_joint_pos": [],
+                "left_eef_pos": [],
+                "left_eef_quat": [],
+                "right_eef_pos": [],
+                "right_eef_quat": [],
+                "head_cam_pose_w": [],
+                "left_flange_pose_w": [],
+                "right_flange_pose_w": [],
+            }
+            fresh_contract: dict[str, list[np.ndarray]] = {
+                "upper_body_joint_pos": [],
+                "upper_body_joint_vel": [],
+                "left_eef_rot6d_pelvis": [],
+                "right_eef_rot6d_pelvis": [],
+                "lcd_pose_env": [],
+            }
             max_lcd_speed = 0.0
             extracted_seen = False
             any_nan = False
@@ -379,6 +417,41 @@ def main() -> int:
                         rgb_rw_list.append(rw)
                         kept_indices.append(t)
 
+                        robot = uenv.scene["robot"]
+                        product = uenv.scene["lcd_product"]
+                        env_origins = uenv.scene.env_origins
+                        q_pos = robot.data.joint_pos[0].detach().cpu().numpy()
+                        q_vel = robot.data.joint_vel[0].detach().cpu().numpy()
+                        uq_pos = robot.data.joint_pos[0, upper_joint_ids].detach().cpu().numpy()
+                        uq_vel = robot.data.joint_vel[0, upper_joint_ids].detach().cpu().numpy()
+                        lp = get_eef_pos_pelvis_frame(uenv, robot_cfg, "left_hand_flange")
+                        lq = get_eef_quat_pelvis_frame(uenv, robot_cfg, "left_hand_flange")
+                        rp = get_eef_pos_pelvis_frame(uenv, robot_cfg, "right_hand_flange")
+                        rq = get_eef_quat_pelvis_frame(uenv, robot_cfg, "right_hand_flange")
+                        l_9d = torch.cat([lp, _quat_xyzw_to_rot6d(lq)], dim=-1)[0].detach().cpu().numpy()
+                        r_9d = torch.cat([rp, _quat_xyzw_to_rot6d(rq)], dim=-1)[0].detach().cpu().numpy()
+                        head_p = get_link_pose_w(uenv, robot_cfg, "torso_link")[0].detach().cpu().numpy()
+                        lf_p = get_link_pose_w(uenv, robot_cfg, "left_hand_flange")[0].detach().cpu().numpy()
+                        rf_p = get_link_pose_w(uenv, robot_cfg, "right_hand_flange")[0].detach().cpu().numpy()
+                        lcd_p = torch.cat([product.data.root_pos_w - env_origins, product.data.root_quat_w], dim=-1)[0].detach().cpu().numpy()
+
+                        fresh_obs["robot_joint_pos"].append(q_pos)
+                        fresh_obs["robot_joint_vel"].append(q_vel)
+                        fresh_obs["upper_body_joint_pos"].append(uq_pos)
+                        fresh_obs["left_eef_pos"].append(lp[0].detach().cpu().numpy())
+                        fresh_obs["left_eef_quat"].append(lq[0].detach().cpu().numpy())
+                        fresh_obs["right_eef_pos"].append(rp[0].detach().cpu().numpy())
+                        fresh_obs["right_eef_quat"].append(rq[0].detach().cpu().numpy())
+                        fresh_obs["head_cam_pose_w"].append(head_p)
+                        fresh_obs["left_flange_pose_w"].append(lf_p)
+                        fresh_obs["right_flange_pose_w"].append(rf_p)
+
+                        fresh_contract["upper_body_joint_pos"].append(uq_pos)
+                        fresh_contract["upper_body_joint_vel"].append(uq_vel)
+                        fresh_contract["left_eef_rot6d_pelvis"].append(l_9d)
+                        fresh_contract["right_eef_rot6d_pelvis"].append(r_9d)
+                        fresh_contract["lcd_pose_env"].append(lcd_p)
+
             # Save H.264 preview video if requested
             video_saved = None
             if args_cli.render_cameras and hud_frames:
@@ -398,14 +471,17 @@ def main() -> int:
                 img_grp.create_dataset("ego_head", data=np.stack(rgb_ego_list, axis=0), compression="gzip", compression_opts=4)
                 img_grp.create_dataset("left_wrist", data=np.stack(rgb_lw_list, axis=0), compression="gzip", compression_opts=4)
                 img_grp.create_dataset("right_wrist", data=np.stack(rgb_rw_list, axis=0), compression="gzip", compression_opts=4)
-                if "obs" in dg:
-                    obs_out = out_dg.create_group("obs")
-                    for k in dg["obs"].keys():
-                        obs_out.create_dataset(k, data=dg["obs"][k][()][idx])
+                obs_out = out_dg.create_group("obs")
+                obs_out.create_dataset("actions", data=actions_np[idx])
+                for k, arr_list in fresh_obs.items():
+                    obs_out.create_dataset(k, data=np.stack(arr_list, axis=0))
+                con_out = out_dg.create_group("lcd_contract")
+                for k, arr_list in fresh_contract.items():
+                    con_out.create_dataset(k, data=np.stack(arr_list, axis=0))
                 if has_contract:
-                    con_out = out_dg.create_group("lcd_contract")
-                    for k in dg["lcd_contract"].keys():
-                        con_out.create_dataset(k, data=dg["lcd_contract"][k][()][idx])
+                    for k in ("upper_body_joint_target", "subtask_phase"):
+                        if k in dg["lcd_contract"]:
+                            con_out.create_dataset(k, data=dg["lcd_contract"][k][()][idx])
 
             demo_passed = bool(final_complete and not any_nan)
             if not demo_passed:

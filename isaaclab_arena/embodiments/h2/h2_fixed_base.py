@@ -305,6 +305,63 @@ def lock_h2_pelvis_prestartup(
         fixed_joint.CreateLocalRot1Attr().Set(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
 
 
+_BODY_INDEX_CACHE: dict[tuple[int, str], int] = {}
+
+
+def _get_cached_body_idx(robot, link_name: str) -> int:
+    """Resolve and cache a single body index on an Articulation without per-step regex search."""
+    key = (id(robot), link_name)
+    idx = _BODY_INDEX_CACHE.get(key)
+    if idx is not None and idx < len(robot.body_names) and robot.body_names[idx] == link_name:
+        return idx
+    body_ids, _ = robot.find_bodies(link_name)
+    if not body_ids:
+        raise ValueError(f"Body '{link_name}' not found in articulation.")
+    idx = int(body_ids[0])
+    _BODY_INDEX_CACHE[key] = idx
+    return idx
+
+
+def _relative_pose_xyzw(
+    ref_pos: torch.Tensor,
+    ref_quat: torch.Tensor,
+    tgt_pos: torch.Tensor,
+    tgt_quat: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Compute exact (pos, quat_xyzw) of tgt frame in ref frame using pure quaternion math (NaN-free)."""
+    # Normalize reference quaternion defensively and take conjugate q_ref^{-1} = (-x, -y, -z, w)
+    rn = torch.linalg.norm(ref_quat, dim=-1, keepdim=True).clamp_min(1e-8)
+    rq = ref_quat / rn
+    rx, ry, rz, rw = -rq[:, 0], -rq[:, 1], -rq[:, 2], rq[:, 3]
+
+    # Relative translation: rotate (tgt_pos - ref_pos) by q_ref^{-1}
+    d = tgt_pos - ref_pos
+    dx, dy, dz = d[:, 0], d[:, 1], d[:, 2]
+    tx = 2.0 * (ry * dz - rz * dy)
+    ty = 2.0 * (rz * dx - rx * dz)
+    tz = 2.0 * (rx * dy - ry * dx)
+    rel_pos = torch.stack(
+        [
+            dx + rw * tx + (ry * tz - rz * ty),
+            dy + rw * ty + (rz * tx - rx * tz),
+            dz + rw * tz + (rx * ty - ry * tx),
+        ],
+        dim=-1,
+    )
+
+    # Relative orientation: q_rel = q_ref^{-1} * q_tgt (XYZW)
+    tn = torch.linalg.norm(tgt_quat, dim=-1, keepdim=True).clamp_min(1e-8)
+    tq = tgt_quat / tn
+    ex, ey, ez, ew = tq[:, 0], tq[:, 1], tq[:, 2], tq[:, 3]
+    qx = rw * ex + rx * ew + ry * ez - rz * ey
+    qy = rw * ey - rx * ez + ry * ew + rz * ex
+    qz = rw * ez + rx * ey - ry * ex + rz * ew
+    qw = rw * ew - rx * ex - ry * ey - rz * ez
+    rel_quat = torch.stack([qx, qy, qz, qw], dim=-1)
+    rel_quat = rel_quat / torch.linalg.norm(rel_quat, dim=-1, keepdim=True).clamp_min(1e-8)
+    return rel_pos, rel_quat
+
+
 def get_link_pose_w(
     env: ManagerBasedEnv,
     asset_cfg: SceneEntityCfg,
@@ -312,10 +369,9 @@ def get_link_pose_w(
 ) -> torch.Tensor:
     """Return link world pose [x, y, z, qx, qy, qz, qw] (7-D, XYZW)."""
     robot = env.scene[asset_cfg.name]
-    body_ids, _ = robot.find_bodies(link_name)
-    body_idx = body_ids[0]
-    pos = robot.data.body_pos_w[:, body_idx, :]
-    quat = robot.data.body_quat_w[:, body_idx, :]
+    body_idx = _get_cached_body_idx(robot, link_name)
+    pos = robot.data.body_link_pos_w[:, body_idx, :]
+    quat = robot.data.body_link_quat_w[:, body_idx, :]
     return torch.cat([pos, quat], dim=-1)
 
 
@@ -324,14 +380,17 @@ def get_eef_pos_pelvis_frame(
     asset_cfg: SceneEntityCfg,
     target_link_name: str,
 ) -> torch.Tensor:
-    """Return 3-D end-effector position in pelvis frame."""
-    pose_mat = transforms_terms.transform_pose_from_world_to_target_frame(
-        env,
-        asset_cfg=asset_cfg,
-        target_link_name=target_link_name,
-        target_frame_name="pelvis",
+    """Return 3-D end-effector position in pelvis frame (fast, NaN-free quaternion algebra)."""
+    robot = env.scene[asset_cfg.name]
+    p_idx = _get_cached_body_idx(robot, "pelvis")
+    t_idx = _get_cached_body_idx(robot, target_link_name)
+    rel_pos, _ = _relative_pose_xyzw(
+        robot.data.body_link_pos_w[:, p_idx, :],
+        robot.data.body_link_quat_w[:, p_idx, :],
+        robot.data.body_link_pos_w[:, t_idx, :],
+        robot.data.body_link_quat_w[:, t_idx, :],
     )
-    return pose_mat[:, :3, 3]
+    return rel_pos
 
 
 def get_eef_quat_pelvis_frame(
@@ -339,16 +398,17 @@ def get_eef_quat_pelvis_frame(
     asset_cfg: SceneEntityCfg,
     target_link_name: str,
 ) -> torch.Tensor:
-    """Return 4-D end-effector quaternion (XYZW) in pelvis frame."""
-    import isaaclab.utils.math as math_utils
-
-    pose_mat = transforms_terms.transform_pose_from_world_to_target_frame(
-        env,
-        asset_cfg=asset_cfg,
-        target_link_name=target_link_name,
-        target_frame_name="pelvis",
+    """Return 4-D end-effector quaternion (XYZW) in pelvis frame (fast, NaN-free quaternion algebra)."""
+    robot = env.scene[asset_cfg.name]
+    p_idx = _get_cached_body_idx(robot, "pelvis")
+    t_idx = _get_cached_body_idx(robot, target_link_name)
+    _, rel_quat = _relative_pose_xyzw(
+        robot.data.body_link_pos_w[:, p_idx, :],
+        robot.data.body_link_quat_w[:, p_idx, :],
+        robot.data.body_link_pos_w[:, t_idx, :],
+        robot.data.body_link_quat_w[:, t_idx, :],
     )
-    return math_utils.quat_from_matrix(pose_mat[:, :3, :3])
+    return rel_quat
 
 
 def _spawn_h2_robot_usd(

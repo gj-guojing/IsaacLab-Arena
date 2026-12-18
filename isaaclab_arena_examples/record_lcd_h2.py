@@ -153,42 +153,27 @@ def main() -> None:
     stage_tracker = {"extracted_seen": False, "phase": 0}
 
     class PostStepLcdContractRecorder(RecorderTerm):
-        """Records Stage 3 Section 7.1 contract fields (61-D joint targets, 9-D XYZ_ROT6D EEF, LCD pose, subtask phase)."""
+        """Lightweight live contract recorder: saves ONLY non-reconstructable live fields during VR teleop.
+
+        Keeping per-step GPU tensor clones minimal (2 tensors instead of 18) eliminates live VR stutter.
+        Full 100%-NaN-free observations, 9-D XYZ_ROT6D EEF poses, and 3-camera RGB are populated offline
+        from lossless ``states`` by ``replay_lcd_h2.py --mode state --render_cameras``.
+        """
 
         def __init__(self, cfg: RecorderTermCfg, env) -> None:
             super().__init__(cfg, env)
             robot = self._env.scene["robot"]
             self._upper_ids, _ = robot.find_joints(H2_UPPER_BODY_JOINT_NAMES, preserve_order=True)
-            self._robot_cfg = SceneEntityCfg("robot")
+            self._phase_tensors = [
+                torch.tensor([[p]], dtype=torch.int32, device=self._env.device) for p in range(4)
+            ]
 
         def record_post_step(self):
             robot = self._env.scene["robot"]
-            product = self._env.scene["lcd_product"]
-            env_origins = self._env.scene.env_origins
-
             upper_q_target = robot.data.joint_pos_target[:, self._upper_ids]
-            upper_q_pos = robot.data.joint_pos[:, self._upper_ids]
-            upper_q_vel = robot.data.joint_vel[:, self._upper_ids]
-
-            l_pos_p = get_eef_pos_pelvis_frame(self._env, self._robot_cfg, "left_hand_flange")
-            l_quat_p = get_eef_quat_pelvis_frame(self._env, self._robot_cfg, "left_hand_flange")
-            r_pos_p = get_eef_pos_pelvis_frame(self._env, self._robot_cfg, "right_hand_flange")
-            r_quat_p = get_eef_quat_pelvis_frame(self._env, self._robot_cfg, "right_hand_flange")
-            l_eef_9d = torch.cat([l_pos_p, _quat_xyzw_to_rot6d(l_quat_p)], dim=-1)
-            r_eef_9d = torch.cat([r_pos_p, _quat_xyzw_to_rot6d(r_quat_p)], dim=-1)
-
-            lcd_pos = product.data.root_pos_w - env_origins
-            lcd_quat = product.data.root_quat_w
-            lcd_pose = torch.cat([lcd_pos, lcd_quat], dim=-1)
-            phase_t = torch.tensor([[stage_tracker["phase"]]], dtype=torch.int32, device=self._env.device)
-
+            phase_t = self._phase_tensors[min(max(int(stage_tracker["phase"]), 0), 3)]
             return "lcd_contract", {
                 "upper_body_joint_target": upper_q_target,
-                "upper_body_joint_pos": upper_q_pos,
-                "upper_body_joint_vel": upper_q_vel,
-                "left_eef_rot6d_pelvis": l_eef_9d,
-                "right_eef_rot6d_pelvis": r_eef_9d,
-                "lcd_pose_env": lcd_pose,
                 "subtask_phase": phase_t,
             }
 
@@ -207,6 +192,9 @@ def main() -> None:
 
         @configclass
         class LcdRecorderManagerCfg(ActionStateRecorderManagerCfg):
+            # Omit redundant 11-key flat policy obs cloning during live VR teleop (~5 ms/step saved);
+            # replay_lcd_h2.py reconstructs full obs + 3-cam RGB losslessly from states.
+            record_pre_step_flat_policy_observations = None
             record_post_step_lcd_contract = PostStepLcdContractRecorderCfg()
 
     arena_env = LcdPanelTransferEnvironment().build(

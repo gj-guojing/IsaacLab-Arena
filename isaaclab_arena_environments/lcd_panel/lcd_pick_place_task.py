@@ -53,6 +53,26 @@ _HAND_CLEARANCE_BODIES: tuple[str, ...] = (
     "right_index_DP",
     "right_middle_DP",
 )
+_HAND_CLEARANCE_IDS_CACHE: dict[int, list[int]] = {}
+
+
+def _get_hand_clearance_body_ids(robot) -> list[int]:
+    """Resolve and cache fingertip (or fallback flange) body IDs once per robot instance."""
+    key = id(robot)
+    cached = _HAND_CLEARANCE_IDS_CACHE.get(key)
+    if cached is not None:
+        return cached
+    tip_ids: list[int] = []
+    for bname in _HAND_CLEARANCE_BODIES:
+        ids, _ = robot.find_bodies(bname)
+        if ids:
+            tip_ids.append(int(ids[0]))
+    if not tip_ids:
+        l_ids, _ = robot.find_bodies("left_hand_flange")
+        r_ids, _ = robot.find_bodies("right_hand_flange")
+        tip_ids = [int(l_ids[0]), int(r_ids[0])]
+    _HAND_CLEARANCE_IDS_CACHE[key] = tip_ids
+    return tip_ids
 
 
 def _point_to_oriented_box_distance(
@@ -115,9 +135,12 @@ def compute_lcd_subtask_metrics(
 
     # Stage A: extracted from fixture
     if fixture_pos_xyz is not None:
-        ref = torch.tensor(fixture_pos_xyz, device=pos_w.device, dtype=pos_w.dtype)
-        fix_dist = torch.linalg.norm(pos_w - ref, dim=-1)
-        extracted = (fix_dist > 0.08) & (pos_w[:, 2] > fixture_pos_xyz[2] + 0.03)
+        fx, fy, fz = fixture_pos_xyz
+        dfx = pos_w[:, 0] - fx
+        dfy = pos_w[:, 1] - fy
+        dfz = pos_w[:, 2] - fz
+        fix_dist = torch.sqrt(dfx * dfx + dfy * dfy + dfz * dfz + 1e-12)
+        extracted = (fix_dist > 0.08) & (pos_w[:, 2] > fz + 0.03)
     else:
         fix_dist = torch.zeros(pos_w.shape[0], device=pos_w.device, dtype=pos_w.dtype)
         extracted = torch.zeros(pos_w.shape[0], device=pos_w.device, dtype=torch.bool)
@@ -152,28 +175,10 @@ def compute_lcd_subtask_metrics(
     is_settled = speed < max_speed_mps
 
     # Exact 3D distance from fingertip pads to the oriented 35.07 x 23.00 x 0.38 cm LCD panel box
-    tip_ids = []
-    for bname in _HAND_CLEARANCE_BODIES:
-        ids, _ = robot.find_bodies(bname)
-        if ids:
-            tip_ids.append(ids[0])
-    if tip_ids:
-        tips_w = robot.data.body_pos_w[:, tip_ids, :] - env.scene.env_origins.unsqueeze(1)
-        tip_dists = _point_to_oriented_box_distance(tips_w, pos_w, quat_xyzw, LCD_PANEL_HALF_EXTENTS_M)
-        min_hand_clearance = tip_dists.min(dim=-1).values
-    else:
-        l_ids, _ = robot.find_bodies("left_hand_flange")
-        r_ids, _ = robot.find_bodies("right_hand_flange")
-        flanges_w = torch.stack(
-            [
-                robot.data.body_pos_w[:, l_ids[0], :] - env.scene.env_origins,
-                robot.data.body_pos_w[:, r_ids[0], :] - env.scene.env_origins,
-            ],
-            dim=1,
-        )
-        min_hand_clearance = _point_to_oriented_box_distance(
-            flanges_w, pos_w, quat_xyzw, LCD_PANEL_HALF_EXTENTS_M
-        ).min(dim=-1).values
+    tip_ids = _get_hand_clearance_body_ids(robot)
+    tips_w = robot.data.body_pos_w[:, tip_ids, :] - env.scene.env_origins.unsqueeze(1)
+    tip_dists = _point_to_oriented_box_distance(tips_w, pos_w, quat_xyzw, LCD_PANEL_HALF_EXTENTS_M)
+    min_hand_clearance = tip_dists.min(dim=-1).values
 
     hands_clear = min_hand_clearance > min_hand_panel_clearance_m
     placed_in_tray = in_pocket & is_flat & is_aligned & is_settled
