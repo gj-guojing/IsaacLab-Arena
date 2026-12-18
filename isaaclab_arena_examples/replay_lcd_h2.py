@@ -73,6 +73,17 @@ parser.add_argument(
     help="Frame stride for rendered RGB/video output (default 2: 60 Hz -> 30 Hz).",
 )
 parser.add_argument(
+    "--randomize_lighting",
+    action="store_true",
+    help="Apply subtle per-episode DomeLight intensity & color-temperature randomization during camera rendering.",
+)
+parser.add_argument(
+    "--lighting_seed",
+    type=int,
+    default=42,
+    help="Random seed for --randomize_lighting.",
+)
+parser.add_argument(
     "--strict",
     action="store_true",
     help="Exit non-zero if any replayed demo fails 4-stage physical success or has NaN/drop.",
@@ -281,7 +292,29 @@ def main() -> int:
 
         print(f"[replay] Dataset={dataset_path} | mode={args_cli.mode} ({embodiment}) | demos={len(demo_names)} | cameras={use_cameras}")
 
+        light_rng = np.random.default_rng(args_cli.lighting_seed)
+        dome_light_prim = None
+        if args_cli.randomize_lighting and use_cameras:
+            import omni.usd
+
+            stage = omni.usd.get_context().get_stage()
+            dome_light_prim = stage.GetPrimAtPath("/World/LcdFillLight")
+            if not dome_light_prim.IsValid():
+                dome_light_prim = None
+
         for demo_name in demo_names:
+            if dome_light_prim is not None:
+                from pxr import Gf, UsdLux
+
+                dl = UsdLux.DomeLight(dome_light_prim)
+                intensity = float(light_rng.uniform(260.0, 650.0))
+                # Subtle industrial warm/neutral/cool white tint
+                r_c = float(light_rng.uniform(0.90, 1.00))
+                g_c = float(light_rng.uniform(0.92, 1.00))
+                b_c = float(light_rng.uniform(0.90, 1.00))
+                dl.GetIntensityAttr().Set(intensity)
+                dl.GetColorAttr().Set(Gf.Vec3f(r_c, g_c, b_c))
+
             dg = data_grp[demo_name]
             actions_np = dg["actions"][()]
             num_steps = int(actions_np.shape[0])
@@ -360,10 +393,14 @@ def main() -> int:
                     any_nan = True
                     break
 
+                if t == 0:
+                    p0 = (prod.data.root_pos_w[0] - uenv.scene.env_origins[0]).detach().cpu().numpy()
+                    ep_fixture_prod_pos = (float(p0[0]), float(p0[1]), float(p0[2]))
+
                 m = compute_lcd_subtask_metrics(
                     uenv,
-                    fixture_pos_xyz=fixture_prod_pos,
-                    tray_pos_xyz=tray_pos,
+                    fixture_pos_xyz=ep_fixture_prod_pos,
+                    tray_pos_xyz=None,  # tracks live randomized lcd_tray pose automatically
                     tray_yaw_deg=tray_yaw_deg,
                     pocket_floor_z_local=pocket_floor_z,
                 )

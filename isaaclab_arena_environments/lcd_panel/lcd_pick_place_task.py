@@ -146,15 +146,28 @@ def compute_lcd_subtask_metrics(
         extracted = torch.zeros(pos_w.shape[0], device=pos_w.device, dtype=torch.bool)
 
     # Stages C & D: flat, aligned, settled inside Tray pocket with fingertips clear of the 3D panel box
-    if tray_pos_xyz is None:
-        tray_pos_xyz = (0.37, 0.29, 1.018543)
-    target_z = tray_pos_xyz[2] + pocket_floor_z_local + 0.0019
-    yaw_rad = float(np.deg2rad(tray_yaw_deg))
-    c_yaw = float(np.cos(yaw_rad))
-    s_yaw = float(np.sin(yaw_rad))
+    if tray_pos_xyz is None and "lcd_tray" in env.scene.rigid_objects:
+        tray_obj = env.scene["lcd_tray"]
+        t_pos = tray_obj.data.root_pos_w - env.scene.env_origins
+        t_quat = tray_obj.data.root_quat_w  # XYZW
+        tx, ty, tz = t_pos[:, 0], t_pos[:, 1], t_pos[:, 2]
+        # Tray local X-axis in world XY plane from XYZW quaternion
+        tqx, tqy, tqz, tqw = t_quat[:, 0], t_quat[:, 1], t_quat[:, 2], t_quat[:, 3]
+        c_yaw = 1.0 - 2.0 * (tqy * tqy + tqz * tqz)
+        s_yaw = 2.0 * (tqx * tqy + tqw * tqz)
+        target_z = tz + pocket_floor_z_local + 0.0019
+        dx_w = pos_w[:, 0] - tx
+        dy_w = pos_w[:, 1] - ty
+    else:
+        if tray_pos_xyz is None:
+            tray_pos_xyz = (0.37, 0.29, 1.018543)
+        target_z = tray_pos_xyz[2] + pocket_floor_z_local + 0.0019
+        yaw_rad = float(np.deg2rad(tray_yaw_deg))
+        c_yaw = float(np.cos(yaw_rad))
+        s_yaw = float(np.sin(yaw_rad))
+        dx_w = pos_w[:, 0] - tray_pos_xyz[0]
+        dy_w = pos_w[:, 1] - tray_pos_xyz[1]
 
-    dx_w = pos_w[:, 0] - tray_pos_xyz[0]
-    dy_w = pos_w[:, 1] - tray_pos_xyz[1]
     dx_local = torch.abs(c_yaw * dx_w + s_yaw * dy_w)
     dy_local = torch.abs(-s_yaw * dx_w + c_yaw * dy_w)
     dz = torch.abs(pos_w[:, 2] - target_z)
@@ -207,9 +220,16 @@ def lcd_extracted_from_fixture(
     fixture_pos_xyz: tuple[float, float, float],
     min_clearance_m: float = 0.08,
 ) -> torch.Tensor:
-    """Stage A: LCD panel lifted/extracted away from the fixture resting pose."""
+    """Stage A: LCD panel lifted/extracted away from the (possibly randomized) fixture resting pose."""
     product = env.scene[product_cfg.name]
     pos_w = product.data.root_pos_w - env.scene.env_origins
+    if "lcd_fixture" in env.scene.articulations:
+        fix_pos = env.scene["lcd_fixture"].data.root_pos_w - env.scene.env_origins
+        ref_x = fix_pos[:, 0]
+        ref_y = fix_pos[:, 1]
+        ref_z = fix_pos[:, 2] + 0.2511  # resting panel center ~25.1 cm above fixture base
+        dist = torch.sqrt((pos_w[:, 0] - ref_x) ** 2 + (pos_w[:, 1] - ref_y) ** 2 + (pos_w[:, 2] - ref_z) ** 2 + 1e-12)
+        return (dist > min_clearance_m) & (pos_w[:, 2] > ref_z + 0.03)
     ref = torch.tensor(fixture_pos_xyz, device=pos_w.device, dtype=pos_w.dtype)
     dist = torch.linalg.norm(pos_w - ref, dim=-1)
     return (dist > min_clearance_m) & (pos_w[:, 2] > fixture_pos_xyz[2] + 0.03)
@@ -229,12 +249,12 @@ def lcd_placed_flat_and_clear_in_tray(
     max_speed_mps: float = 0.05,
     min_hand_clearance_m: float = 0.04,
 ) -> torch.Tensor:
-    """Stages C & D: LCD panel rests flat, aligned, and settled inside Tray pocket with fingertips >4 cm clear."""
+    """Stages C & D: LCD panel rests flat, aligned, and settled inside live Tray pocket with fingertips >4 cm clear."""
     m = compute_lcd_subtask_metrics(
         env,
         product_name=product_cfg.name,
         robot_name=robot_cfg.name,
-        tray_pos_xyz=tray_pos_xyz,
+        tray_pos_xyz=None,  # always track live lcd_tray pose (supports randomized episodes!)
         tray_yaw_deg=tray_yaw_deg,
         pocket_floor_z_local=pocket_floor_z_local,
         xy_tol_m=xy_tol_m,

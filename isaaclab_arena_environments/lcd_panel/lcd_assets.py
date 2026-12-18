@@ -58,9 +58,16 @@ def wxyz_to_xyzw(q: list[float]) -> tuple[float, float, float, float]:
     return (float(q[1]), float(q[2]), float(q[3]), float(q[0]))
 
 
-def compute_product_on_fixture_pose(specs: dict) -> Pose:
-    """Compute world Pose (XYZW) of the thin LCD panel resting on the tilted fixture."""
-    fix_pos = np.array(compute_lcd_fixture_pose(specs), dtype=np.float64)
+def compute_product_on_fixture_pose(
+    specs: dict,
+    fixture_pos_xyz: tuple[float, float, float] | None = None,
+    fixture_yaw_deg: float = 0.0,
+) -> Pose:
+    """Compute world Pose (XYZW) of the thin LCD panel resting on the (optionally shifted/rotated) fixture."""
+    fix_pos = np.array(
+        fixture_pos_xyz if fixture_pos_xyz is not None else compute_lcd_fixture_pose(specs),
+        dtype=np.float64,
+    )
     rotor_in_base = np.array(specs["fixture"]["rotor_joint"]["local_pos_in_base"], dtype=np.float64)
     prod_in_rotor = np.array(
         specs["fixture"]["product_resting_on_fixture_local"]["center_in_rotor"], dtype=np.float64
@@ -68,8 +75,9 @@ def compute_product_on_fixture_pose(specs: dict) -> Pose:
     r_prod_in_rotor = np.array(
         specs["fixture"]["product_resting_on_fixture_local"]["R_prod_in_rotor"], dtype=np.float64
     )
-    world_pos = fix_pos + rotor_in_base + prod_in_rotor
-    quat_xyzw = Rotation.from_matrix(r_prod_in_rotor).as_quat()
+    rot_fix = Rotation.from_euler("z", float(fixture_yaw_deg), degrees=True)
+    world_pos = fix_pos + rot_fix.apply(rotor_in_base + prod_in_rotor)
+    quat_xyzw = (rot_fix * Rotation.from_matrix(r_prod_in_rotor)).as_quat()
     return Pose(
         position_xyz=tuple(float(v) for v in world_pos),
         rotation_xyzw=tuple(float(v) for v in quat_xyzw),
@@ -100,15 +108,29 @@ def make_lcd_table_object(specs: dict) -> Object:
     )
 
 
+def _spawn_lcd_tray_usd(prim_path: str, cfg: sim_utils.UsdFileCfg, translation=None, orientation=None, **kwargs):
+    """Spawn tray.usd unmodified from disk, applying kinematic RigidBodyAPI in-memory so randomized poses move colliders."""
+    prim = sim_utils.spawn_from_usd(prim_path, cfg, translation=translation, orientation=orientation, **kwargs)
+    from pxr import UsdPhysics
+
+    rb = UsdPhysics.RigidBodyAPI.Apply(prim)
+    rb.CreateKinematicEnabledAttr().Set(True)
+    return prim
+
+
 def make_lcd_tray_object(specs: dict) -> Object:
     assets_dir = resolve_lcd_assets_dir()
     tray_pos, _, tray_rot = compute_lcd_tray_pose(specs)
-    return Object(
+    obj = Object(
         name="lcd_tray",
         usd_path=str(assets_dir / "tray.usd"),
-        object_type=ObjectType.BASE,
+        object_type=ObjectType.RIGID,
         initial_pose=Pose(position_xyz=tray_pos, rotation_xyzw=tray_rot),
     )
+    obj.object_cfg.spawn.func = _spawn_lcd_tray_usd
+    obj.object_cfg.spawn.activate_contact_sensors = False
+    obj.object_cfg.spawn.rigid_props = None
+    return obj
 
 
 def _spawn_lcd_fixture_usd(prim_path: str, cfg: sim_utils.UsdFileCfg, translation=None, orientation=None, **kwargs):
