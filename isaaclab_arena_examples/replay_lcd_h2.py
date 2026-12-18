@@ -225,10 +225,16 @@ def main() -> int:
     env_cfg.terminations.time_out = None
     # Disable Arena's episode metric recorders during offline replay (SuccessRateMetric expects 'success' term)
     env_cfg.recorders = None
+    if args_cli.mode == "state":
+        # Tiny dt so a single sim.step(render=True) flushes PhysX GPU transforms into Fabric for RTX cameras
+        # with < 0.05 mm motion while preserving exact recorded state poses.
+        env_cfg.sim.dt = 1.0 / 10000.0
+        env_cfg.sim.render_interval = 1
     env, _ = builder.make_registered_and_return_cfg(env_cfg=env_cfg, env_kwargs=env_kwargs)
     uenv = env.unwrapped
 
-    control_hz = int(round(1.0 / float(uenv.step_dt)))
+    # Recorded demo control rate is 60 Hz (dt=1/120, decimation=2)
+    control_hz = 60 if args_cli.mode == "state" else int(round(1.0 / float(uenv.step_dt)))
     out_fps = max(1, control_hz // max(1, int(args_cli.stride)))
     video_dir = Path(args_cli.video_dir).expanduser().resolve() if args_cli.video_dir else (dataset_path.parent / "preview_videos")
     rendered_h5 = None
@@ -298,11 +304,17 @@ def main() -> int:
                         raise RuntimeError(f"{demo_name} missing 'states' group for --mode state replay")
                     st = _h5_group_to_nested_tensors(dg["states"], uenv.device, step_idx=t)
                     uenv.scene.reset_to(st, env_ids=torch.tensor([0], device=uenv.device), is_relative=True)
+                    if "articulation" in st and "robot" in st["articulation"] and "joint_position" in st["articulation"]["robot"]:
+                        uenv.scene["robot"].set_joint_position_target(st["articulation"]["robot"]["joint_position"])
                     uenv.scene.write_data_to_sim()
-                    uenv.sim.forward()
-                    if use_cameras:
-                        uenv.sim.render()
-                    uenv.scene.update(dt=0.0)
+                    if use_cameras and (t % max(1, int(args_cli.stride)) == 0):
+                        uenv.sim.step(render=True)
+                        uenv.scene.update(dt=float(uenv.physics_dt))
+                        for cam_name in ("ego_head", "left_wrist", "right_wrist"):
+                            uenv.scene[cam_name].update(dt=float(uenv.physics_dt), force_recompute=True)
+                    else:
+                        uenv.sim.forward()
+                        uenv.scene.update(dt=float(uenv.physics_dt))
 
                 robot = uenv.scene["robot"]
                 prod = uenv.scene["lcd_product"]
